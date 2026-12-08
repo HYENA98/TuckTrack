@@ -2,11 +2,6 @@
 let html5QrCode = null;
 let isScanning = false;
 
-/**
- * Start the camera scanner.
- * @param {string} readerElementId - The id of the <div> where the camera preview will render.
- * @param {function} onScanSuccess - Callback that receives the decoded barcode text.
- */
 function startScanner(readerElementId, onScanSuccess) {
   if (isScanning) return;
 
