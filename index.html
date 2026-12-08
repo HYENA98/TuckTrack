@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2c3e50" />
+  <title>TuckTrack — Dashboard</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>TuckTrack</h1>
+    <nav>
+      <a href="index.html" class="active">Home</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="reports.html">Reports</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Scan an Item</h2>
+      <p class="hint">Point the camera at the barcode on the product.</p>
+
+      <div id="reader" style="display: none; width: 100%;"></div>
+
+      <div class="btn-group">
+        <button id="scan-in-btn" class="btn btn-primary">📥 Stock In</button>
+        <button id="scan-out-btn" class="btn btn-success">🛒 Sell Item</button>
+      </div>
+
+      <div id="scan-message" class="message" style="display: none;"></div>
+    </section>
+
+    <section class="card">
+      <h2>Manual Entry</h2>
+      <label for="manual-barcode">Barcode</label>
+      <input type="text" id="manual-barcode" placeholder="Enter barcode manually" autocomplete="off" />
+      <div class="btn-group">
+        <button id="manual-in-btn" class="btn btn-outline">Stock In</button>
+        <button id="manual-out-btn" class="btn btn-outline">Sell</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Stats</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <span id="stat-products">—</span>
+          <small>Products</small>
+        </div>
+        <div class="stat">
+          <span id="stat-today-revenue">—</span>
+          <small>Today's Sales</small>
+        </div>
+        <div class="stat">
+          <span id="stat-low-stock">—</span>
+          <small>Low Stock Items</small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/dist/html5-qrcode.min.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

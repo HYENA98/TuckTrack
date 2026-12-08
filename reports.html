@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2c3e50" />
+  <title>TuckTrack — Reports</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Reports</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="inventory.html">Inventory</a>
+      <a href="reports.html" class="active">Reports</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Filter Sales</h2>
+      <div class="filter-row">
+        <label>From: <input type="date" id="from-date" /></label>
+        <label>To: <input type="date" id="to-date" /></label>
+      </div>
+      <button id="filter-btn" class="btn btn-primary">Show Sales</button>
+      <div id="report-message" class="message" style="display: none;"></div>
+    </section>
+
+    <section class="card">
+      <h2>Summary</h2>
+      <div class="stats-grid">
+        <div class="stat">
+          <span id="report-revenue">—</span>
+          <small>Total Revenue</small>
+        </div>
+        <div class="stat">
+          <span id="report-transactions">—</span>
+          <small>Transactions</small>
+        </div>
+        <div class="stat">
+          <span id="report-items">—</span>
+          <small>Items Sold</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Sales Detail</h2>
+      <div id="sales-table-container">
+        <p>Select a date range and tap "Show Sales".</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reports.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
