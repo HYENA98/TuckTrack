@@ -15,11 +15,12 @@ function ensureModalRoot() {
  * @param {Object} options
  * @param {string} options.title
  * @param {string} [options.message]
- * @param {Array<{id:string,label:string,type?:string,value?:string,placeholder?:string}>} [options.fields]
+ * @param {Array} [options.fields]
  * @param {string} [options.confirmText]
  * @param {string} [options.cancelText]
  * @param {boolean} [options.showCancel]
- * @returns {Promise<Object|null>} - Field values keyed by id, or null if cancelled.
+ * @param {boolean} [options.danger]   // NEW — red confirm button
+ * @returns {Promise<Object|null>}
  */
 function showModal(options) {
   return new Promise((resolve) => {
@@ -56,9 +57,7 @@ function showModal(options) {
       input.value = field.value ?? '';
       input.placeholder = field.placeholder || '';
       input.className = 'modal-input';
-      if (field.type === 'number') {
-        input.inputMode = 'decimal';
-      }
+      if (field.type === 'number') input.inputMode = 'decimal';
       modal.appendChild(input);
       inputs[field.id] = input;
     });
@@ -79,7 +78,7 @@ function showModal(options) {
 
     const okBtn = document.createElement('button');
     okBtn.textContent = options.confirmText || 'OK';
-    okBtn.className = 'btn btn-primary';
+    okBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary'); // NEW
     okBtn.addEventListener('click', () => {
       const result = {};
       fields.forEach((field) => {
@@ -103,4 +102,20 @@ function showModal(options) {
       root.innerHTML = '';
     }
   });
+}
+
+/** NEW — small non-blocking toast at the bottom of the screen */
+function showToast(message, isError = false) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.className = `toast ${isError ? 'toast-error' : 'toast-success'} show`;
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => {
+    toast.className = 'toast';
+  }, 3000);
 }

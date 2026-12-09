@@ -1,4 +1,7 @@
 // js/inventory.js
+
+let allProducts = [];
+
 document.addEventListener('DOMContentLoaded', () => {
   loadInventory();
 
@@ -7,8 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
     filterInventory(query);
   });
 });
-
-let allProducts = [];
 
 async function loadInventory() {
   const container = document.getElementById('inventory-list');
@@ -33,7 +34,8 @@ function filterInventory(query) {
   }
   const filtered = allProducts.filter(
     (p) =>
-      p.name.toLowerCase().includes(query) || p.barcode.toLowerCase().includes(query)
+      p.name.toLowerCase().includes(query) ||
+      p.barcode.toLowerCase().includes(query)
   );
   renderInventory(filtered);
 }
@@ -59,10 +61,63 @@ function renderInventory(products) {
           Stock: ${p.stock_quantity}
         </span>
       </div>
+      <button class="btn-delete" data-id="${p.id}" title="Delete product" aria-label="Delete ${escapeHtml(p.name)}">🗑</button>
     </div>
   `
     )
     .join('');
+
+  // Bind delete buttons
+  container.querySelectorAll('.btn-delete').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.id;
+      const product = allProducts.find((p) => p.id === id);
+      if (product) deleteProduct(product);
+    });
+  });
+}
+
+async function deleteProduct(product) {
+  const stockNote =
+    product.stock_quantity > 0
+      ? ` It still has ${product.stock_quantity} unit(s) in stock — those will be removed from inventory.`
+      : '';
+
+  const result = await showModal({
+    title: 'Delete Product',
+    message:
+      `Delete "${product.name}" (barcode ${product.barcode})?` +
+      `${stockNote} This cannot be undone. Past sales records will be kept.`,
+    confirmText: 'Delete',
+    cancelText: 'Cancel',
+    danger: true,
+  });
+
+  if (!result) return; // user cancelled
+
+  try {
+    const { error } = await supabaseClient
+      .from('products')
+      .delete()
+      .eq('id', product.id);
+
+    if (error) throw error;
+
+    // Remove locally and re-render, preserving any active search filter
+    allProducts = allProducts.filter((p) => p.id !== product.id);
+    const query = document.getElementById('search-input').value.trim().toLowerCase();
+    filterInventory(query);
+
+    showToast(`Deleted "${product.name}".`);
+  } catch (err) {
+    console.error('Delete failed:', err);
+    showModal({
+      title: 'Delete Failed',
+      message: err.message || 'Could not delete the product.',
+      confirmText: 'OK',
+      showCancel: false,
+    });
+  }
 }
 
 function escapeHtml(text) {

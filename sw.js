@@ -1,5 +1,5 @@
 // sw.js
-const CACHE_NAME = 'tucktrack-v2';
+const CACHE_NAME = 'tucktrack-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
