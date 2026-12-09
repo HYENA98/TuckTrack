@@ -1,68 +1,46 @@
-// js/scanner.js
+// js/scanner.js — ZXing JS version
 
-let html5QrCode = null;
-let isScanning = false;
+let codeReader = null;
 
 function startScanner(readerElementId, onScanSuccess) {
-  if (isScanning) return;
+  const readerElement = document.getElementById(readerElementId);
+  if (!readerElement) return;
 
-  const reader = document.getElementById(readerElementId);
-  if (!reader) return;
+  // Clear previous content
+  readerElement.innerHTML = '';
+  readerElement.style.display = 'block';
 
-  // Clear any previous instance
-  if (html5QrCode) {
-    html5QrCode.clear();
-    html5QrCode = null;
-  }
+  // Create a video element that ZXing will feed
+  const video = document.createElement('video');
+  video.setAttribute('playsinline', 'true'); // required for iOS
+  video.setAttribute('muted', 'true');
+  video.style.width = '100%';
+  video.style.borderRadius = '8px';
+  readerElement.appendChild(video);
 
-  // Make sure the container is visible BEFORE starting
-  reader.style.display = 'block';
+  // Create the ZXing reader
+  codeReader = new ZXing.BrowserMultiFormatReader();
 
-  html5QrCode = new Html5Qrcode(readerElementId);
-
-  // Get container width to calculate a proportional scan box
-  const containerWidth = reader.clientWidth || 300;
-  const boxSize = Math.floor(containerWidth * 0.7); // 70% of width
-
-  const config = {
-    fps: 10,
-    qrbox: { width: boxSize, height: Math.floor(boxSize * 0.5) }, // wider than tall for 1D barcodes
-    aspectRatio: 1, // square stream avoids Android sizing bugs
-    disableFlip: false,
-  };
-
-  html5QrCode
-    .start({ facingMode: 'environment' }, config, (decodedText) => {
-      html5QrCode
-        .stop()
-        .then(() => {
-          isScanning = false;
-          reader.style.display = 'none';
-          onScanSuccess(decodedText);
-        })
-        .catch((err) => console.error('Stop error:', err));
-    })
-    .then(() => {
-      isScanning = true;
+  codeReader
+    .decodeFromVideoDevice(null, video, (result, err) => {
+      if (result) {
+        // Success — stop scanning and pass the barcode
+        codeReader.reset();
+        readerElement.style.display = 'none';
+        onScanSuccess(result.getText());
+      }
+      // err is fired continuously when no barcode is found; ignore it
     })
     .catch((err) => {
-      console.error('Camera start error:', err.name, err.message);
-      isScanning = false;
-      reader.style.display = 'none';
+      console.error('ZXing camera error:', err);
+      readerElement.style.display = 'none';
 
       let hint = 'Could not start the camera. ';
-
-      if (err.name === 'NotAllowedError' || err.message?.includes('Permission denied')) {
+      if (err.name === 'NotAllowedError') {
         hint +=
-          'Camera permission was denied. Go to Chrome Settings → Site settings → Camera, find this site, and set it to Allow.';
+          'Camera permission was denied. Go to Chrome Settings → Site settings → Camera and allow this site.';
       } else if (err.name === 'NotFoundError') {
         hint += 'No camera was found on this device.';
-      } else if (err.name === 'NotReadableError') {
-        hint +=
-          'The camera is already in use by another app. Close the camera app and try again.';
-      } else if (err.name === 'OverconstrainedError') {
-        hint +=
-          'The requested camera mode is not supported. Try changing facingMode to "user" temporarily.';
       } else {
         hint += err.message || 'Unknown error.';
       }
@@ -77,11 +55,13 @@ function startScanner(readerElementId, onScanSuccess) {
 }
 
 function stopScanner() {
-  if (html5QrCode && isScanning) {
-    html5QrCode.stop().then(() => {
-      isScanning = false;
-      const reader = document.getElementById('reader');
-      if (reader) reader.style.display = 'none';
-    });
+  if (codeReader) {
+    codeReader.reset();
+    codeReader = null;
   }
-}
+  const reader = document.getElementById('reader');
+  if (reader) {
+    reader.innerHTML = '';
+    reader.style.display = 'none';
+  }
+} 
